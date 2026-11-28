@@ -16,9 +16,9 @@ function json(data, status = 200) {
     }
   });
 }
-function htmlPage(title, content, status = 200) {
+function htmlPage(title, content, status = 200, form = "") {
   const safe = String(content).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-  return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' + title + ' | Loudest Riot Sounds</title><style>body{margin:0;background:#071428;color:#e9f3ff;font:16px/1.7 system-ui,sans-serif;padding:clamp(28px,8vw,90px)}main{max-width:550px;margin:auto}a{color:#89c8ff}h1{font-size:clamp(32px,7vw,54px);line-height:1.1}</style><main><p>LOUDEST RIOT SOUNDS / SIGNALS</p><h1>' + title + '</h1><p>' + safe + '</p><p><a href="/">Return to Relay &rarr;</a></p></main>', {
+  return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' + title + ' | Loudest Riot Sounds</title><style>body{margin:0;background:#071428;color:#e9f3ff;font:16px/1.7 system-ui,sans-serif;padding:clamp(28px,8vw,90px)}main{max-width:550px;margin:auto}a{color:#89c8ff}h1{font-size:clamp(32px,7vw,54px);line-height:1.1}</style><main><p>LOUDEST RIOT SOUNDS / SIGNALS</p><h1>' + title + '</h1><p>' + safe + '</p>' + form + '<p><a href="/">Return to Relay &rarr;</a></p></main>', {
     status,
     headers: {"content-type":"text/html; charset=utf-8","cache-control":"no-store","referrer-policy":"no-referrer","x-content-type-options":"nosniff"}
   });
@@ -110,13 +110,29 @@ async function requestConfirmation(request, env) {
     console.error("Resend confirmation failed", result.status, result.data?.name || "");
     return json({ok:false,message:"Could not send a confirmation right now. Please try again later."}, 502);
   }
-  return json({ok:true,message:"Check your inbox for a confirmation link. You're not subscribed until you click it."});
+  return json({ok:true,message:"Check your inbox for a confirmation link. Open it and choose Confirm subscription to join."});
 }
 async function confirmContact(request, env) {
   if (!env.RESEND_API_KEY) return htmlPage("Not available", "Mailing-list configuration is not complete yet.", 503);
-  const token = new URL(request.url).searchParams.get("token");
-  const email = await parseToken(token, env.RESEND_API_KEY);
+
+  const url = new URL(request.url);
+  let token = url.searchParams.get("token");
+  if (request.method === "POST") {
+    const validForm = (request.headers.get("content-type") || "").startsWith("application/x-www-form-urlencoded");
+    if (request.headers.get("origin") !== url.origin || !validForm) {
+      return htmlPage("Invalid request", "Please use the confirmation button from Relay.", 403);
+    }
+    token = new URLSearchParams(await request.text()).get("token");
+  }
+
+  const email = /^[A-Za-z0-9_-]{1,1100}$/.test(token || "") ? await parseToken(token, env.RESEND_API_KEY) : null;
   if (!email) return htmlPage("Link expired", "This confirmation link has expired or is invalid. Please request a new one from Relay.", 400);
+  // Link previews and email scanners can fetch the page without subscribing anyone.
+  if (request.method === "GET") {
+    const form = '<form method="post" action="/api/confirm"><input type="hidden" name="token" value="' +
+      token + '"><button type="submit">Confirm subscription</button></form>';
+    return htmlPage("Confirm your signal", "Choose Confirm subscription to join the Loudest Riot Sounds mailing list.", 200, form);
+  }
   try {
     const record = await resend(env, "/contacts/" + encodeURIComponent(email), "GET");
     if (record.ok) {
@@ -166,7 +182,9 @@ export default {
       }
     }
     if (path === "/api/confirm") {
-      if (request.method !== "GET") return json({ok:false,message:"Method not allowed."}, 405);
+      if (request.method !== "GET" && request.method !== "POST") {
+        return json({ok:false,message:"Method not allowed."}, 405);
+      }
       return confirmContact(request, env);
     }
     if (path.startsWith("/api/")) return json({ok:false,message:"Not found."}, 404);
