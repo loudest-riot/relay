@@ -33,13 +33,14 @@ img{max-width:100%}
   letter-spacing: -.035em;
   line-height: 1.1;
 }
-.relay-header h1 span {
+.relay-label-logo {
   display: block;
-  margin-bottom: 6px;
-  color: var(--blue);
-  font: 700 11px var(--mono);
-  letter-spacing: .15em;
+  width: min(100%, clamp(280px, 56vw, 460px));
+  height: auto;
+  margin: 0 auto clamp(8px, 1.4vw, 16px);
+  filter: brightness(0) saturate(100%) invert(76%) sepia(24%) saturate(1165%) hue-rotate(177deg) brightness(105%) contrast(102%) drop-shadow(0 0 18px #2f84e64d);
 }
+.relay-header h1 span { display: block; }
 .relay-entry { display: grid; justify-items: center; gap: 8px; }
 .relay-entry img { display: block; width: clamp(220px, 65vw, 360px); max-width: 100%; height: auto; }
 .relay-entry-label {
@@ -82,9 +83,12 @@ dialog{width:calc(100% - 24px);max-width:780px;max-height:94dvh}.dialogbar{font-
 @media(max-width:640px){.sectionhead h2{font-size:23px}.sectionhead p{margin-top:4px}.gallery{gap:12px 10px}.release h3,.release.long h3,.featured h3{font-size:16px}.release .type{font-size:8px}.artist-inner{grid-template-columns:1fr}.artist-portrait{max-width:200px}.field{gap:12px}.links{gap:16px}.fold summary{font-size:17px}}
 .ama-news{display:flex;align-items:center;gap:16px;padding:18px 0;border-top:1px solid var(--line)}.ama-news-logo{flex:0 0 76px}.ama-news-logo img{display:block;width:100%;height:auto;border-radius:50%}.ama-news h2{font-size:clamp(17px,2.2vw,23px);margin:6px 0;line-height:1.2}.ama-news p{font-size:13px;line-height:1.6;color:var(--muted);margin:0}.ama-news p a,.ama-membership p a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}.ama-news a:hover,.ama-membership a:hover{opacity:.85}@media(max-width:640px){.ama-news{gap:12px;padding:14px 0}.ama-news-logo{flex-basis:58px}.ama-news .eyebrow{font-size:9px;letter-spacing:.08em}}
 </style><link rel="stylesheet" href="assets/signal-signup.css?v=2"><script defer src="assets/signal-signup.js?v=1"></script></head><body><a class="skip" href="#transmissions">Skip to transmissions</a><div class="wrap"><header class="relay-header">
-  <h1><span>LOUDEST RIOT</span>RELAY NETWORK</h1>
+  <h1>
+    <img class="relay-label-logo" src="assets/brand/loudest-riot-industrial.png" alt="Loudest Riot Sounds" width="1536" height="1024" fetchpriority="high">
+    <span>RELAY NETWORK</span>
+  </h1>
   <a class="relay-entry" href="#transmissions" aria-label="Transmissions, listen to the sounds">
-    <img src="assets/brand/hpt-elm-tree.webp" alt="Hines Park Transmissions elm tree emblem" width="768" height="768" fetchpriority="high">
+    <img src="assets/brand/hpt-elm-tree.webp" alt="Hines Park Transmissions elm tree emblem" width="768" height="768">
     <span class="relay-entry-label">Transmissions <span aria-hidden="true">↓</span></span>
   </a>
 </header>
